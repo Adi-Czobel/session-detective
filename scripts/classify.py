@@ -42,22 +42,34 @@ def classify(events):
     #                                  output-trim/clean) break that tie.
     # Reaction signals therefore add to agent AND human equally, never tipping stage 2.
 
-    reactive = (f["output_reuse_rate"] >= 0.25 or f["gap_output_corr"] >= 0.35
-                or bool(f["support"]["error_rephrase"]))
+    # "agent_reaction" = reaction evidence that leans AGENT (not shared rephrase):
+    # reuse of live output, or reading-time that tracks output size. Used to catch a
+    # sneaky agent whose timing is faked but whose structure still reacts.
+    real_gap_corr = f["gap_output_corr"] >= 0.4 and f["frac_subsec_gaps"] < 0.5
+    agent_reaction = (f["output_reuse_rate"] >= 0.15 or real_gap_corr
+                      or f["frac_output_trim"] >= 0.2)
     human_markers = bool(f["support"]["typo"]) or bool(f["support"]["interactive"])
 
     # ---- Stage 1: reaction (highest weight) ----
-    if f["gap_output_corr"] >= 0.4:
+    # gap-vs-output only counts as reading when the gaps are real seconds, not the
+    # sub-second noise a script shows when big-output commands take longer to RUN.
+    if real_gap_corr:
         score[AGENT] += 2.0; score[HUMAN] += 2.0
         sig.append({"name": "think-time grows with output size", "supports": "AI agent or human",
-            "weight": 2.0, "detail": f"gap/output correlation = {f['gap_output_corr']}: pauses "
-            f"longer after bigger output — it reads before deciding (rules out a blind script)",
+            "weight": 2.0, "detail": f"gap/output correlation = {f['gap_output_corr']} with "
+            f"multi-second gaps: pauses longer after bigger output — it reads before deciding",
             "events": []})
     if f["output_reuse_rate"] >= 0.3:
         score[AGENT] += 2.0; score[HUMAN] += 2.0
         sig.append({"name": "reuses strings it just saw", "supports": "AI agent or human",
             "weight": 2.0, "detail": f"{int(f['output_reuse_rate']*(f['n_events']-1))} commands "
             f"reused a token from the previous output (reaction to live data)",
+            "events": f["support"]["output_reuse"]})
+    elif f["output_reuse_rate"] >= 0.15:
+        score[AGENT] += 1.0; score[HUMAN] += 1.0
+        sig.append({"name": "sometimes reuses strings it just saw", "supports": "AI agent or human",
+            "weight": 1.0, "detail": f"{len(f['support']['output_reuse'])} commands reused a token "
+            f"from prior output: partial reaction (a blind script shows none)",
             "events": f["support"]["output_reuse"]})
     if f["support"]["error_rephrase"]:
         score[AGENT] += 1.0; score[HUMAN] += 1.0
@@ -66,8 +78,11 @@ def classify(events):
             "events": f["support"]["error_rephrase"]})
 
     # ---- Stage 1: blindness (script) ----
+    # No reuse is strong script evidence ONLY with machine pacing; a slow no-reuse
+    # session may just be a human running generic commands.
     if f["output_reuse_rate"] <= 0.05:
-        add("never reacts to output", SCRIPT, 2.5,
+        w = 2.5 if f["frac_subsec_gaps"] >= 0.5 else 1.0
+        add("never reacts to output", SCRIPT, w,
             "no command reused a token from prior output: a blind fixed sequence")
     if f["gap_output_corr"] <= 0.15 and f["frac_subsec_gaps"] >= 0.5:
         add("think-time ignores output", SCRIPT, 1.5,
@@ -95,10 +110,11 @@ def classify(events):
         add("trims output to save context", AGENT, 2.0,
             f"{int(f['frac_output_trim']*f['n_events'])} commands use |head, 2>/dev/null "
             f"or -o json: classic agent context-window management", "output_trim")
-    if reactive and not human_markers and f["frac_multisec_gaps"] >= 0.5:
-        add("clean, reactive, machine-paced", AGENT, 2.0,
-            "reacts to output but shows no human markers (no typos, no interactive tools) "
-            "with steady multi-second pacing: the agent signature")
+    if agent_reaction and not human_markers and f["frac_multisec_gaps"] >= 0.5:
+        add("clean, reactive, machine-paced (evasion-resistant)", AGENT, 2.0,
+            "reacts to output (reuse/trim) but shows no human markers — no typos, no "
+            "interactive tools — with steady multi-second pacing: the agent signature even "
+            "when timing is humanized")
 
     # ---- verdict ----
     ranked = sorted(score.items(), key=lambda kv: kv[1], reverse=True)

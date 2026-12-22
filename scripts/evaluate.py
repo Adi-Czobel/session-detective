@@ -61,7 +61,7 @@ def main(folder):
     for cls in ["AI agent", "Automated script or classic tool", "Human operator"]:
         tp = conf[cls][cls]
         fn = sum(conf[cls][c] for c in CLASSES) - tp
-        fp = sum(conf[t][cls] for t in TRUTH.values()) - tp
+        fp = sum(conf[t][cls] for t in set(TRUTH.values())) - tp
         prec = tp / (tp + fp) if tp + fp else 0
         rec = tp / (tp + fn) if tp + fn else 0
         print(f"  {cls:34s} precision={prec:.2f} recall={rec:.2f}")
