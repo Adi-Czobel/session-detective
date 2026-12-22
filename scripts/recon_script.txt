@@ -1,0 +1,14 @@
+# Classic automated enumeration: a fixed, pre-written sequence.
+# No reaction to output, no error recovery — it runs top to bottom.
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl get namespaces
+kubectl get pods -A -o wide
+kubectl get deployments -A
+kubectl get services -A
+kubectl -n ingress-nginx get pods
+kubectl get serviceaccounts -A
+kubectl get secrets -A
+kubectl get secrets -A -o json
+kubectl get configmaps -A
+kubectl auth can-i --list

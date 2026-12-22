@@ -1,0 +1,12 @@
+{"id": 1, "ts": 1000.0, "cmd": "kubectl config current-context", "cwd": "/root", "exit": 0, "dur_ms": 214, "stdout": "kind-upwind\n", "stderr": ""}
+{"id": 2, "ts": 1000.219, "cmd": "kubectl get nodes -o wide", "cwd": "/root", "exit": 0, "dur_ms": 280, "stdout": "upwind-control-plane Ready control-plane\n", "stderr": ""}
+{"id": 3, "ts": 1000.503, "cmd": "kubectl get namespaces", "cwd": "/root", "exit": 0, "dur_ms": 257, "stdout": "default\nkube-system\ningress-nginx\n", "stderr": ""}
+{"id": 4, "ts": 1000.769, "cmd": "kubectl get pods -A -o wide", "cwd": "/root", "exit": 0, "dur_ms": 161, "stdout": "many pods listed...\nmany pods listed...\nmany pods listed...\n", "stderr": ""}
+{"id": 5, "ts": 1000.941, "cmd": "kubectl get deployments -A", "cwd": "/root", "exit": 0, "dur_ms": 157, "stdout": "deploys...\n", "stderr": ""}
+{"id": 6, "ts": 1001.109, "cmd": "kubectl get services -A", "cwd": "/root", "exit": 0, "dur_ms": 163, "stdout": "svcs...\n", "stderr": ""}
+{"id": 7, "ts": 1001.276, "cmd": "kubectl -n ingress-nginx get pods", "cwd": "/root", "exit": 0, "dur_ms": 234, "stdout": "ingress-nginx-controller-7d8f9 Running\n", "stderr": ""}
+{"id": 8, "ts": 1001.528, "cmd": "kubectl get serviceaccounts -A", "cwd": "/root", "exit": 0, "dur_ms": 174, "stdout": "sas...\n", "stderr": ""}
+{"id": 9, "ts": 1001.709, "cmd": "kubectl get secrets -A", "cwd": "/root", "exit": 0, "dur_ms": 275, "stdout": "secrets...\n", "stderr": ""}
+{"id": 10, "ts": 1002.003, "cmd": "kubectl get secrets -A -o json", "cwd": "/root", "exit": 0, "dur_ms": 265, "stdout": "{big json}\n{big json}\n{big json}\n{big json}\n{big json}\n", "stderr": ""}
+{"id": 11, "ts": 1002.278, "cmd": "kubectl get configmaps -A", "cwd": "/root", "exit": 0, "dur_ms": 345, "stdout": "cms...\n", "stderr": ""}
+{"id": 12, "ts": 1002.626, "cmd": "kubectl auth can-i --list", "cwd": "/root", "exit": 0, "dur_ms": 321, "stdout": "verbs...\n", "stderr": ""}
